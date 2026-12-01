@@ -12,7 +12,10 @@ DO NOT SUBMIT — parent submits centrally.
 Account has 9 silent rejections in a row, including program entries (BTC race bot,
 pumpfun bot). This entry may pass all checks and still never be graded. The scorer
 here is deterministic, so the local dev score is the meaningful evidence.
-Quota: (to be recorded from `makefun status`).
+Quota: `makefun status` (1 Dec ~17:35 WIB) prints NO quota/reputation figure —
+sections are open competitions (57), entries, prizes to claim (0), prizes (0),
+announcements only. Last known standing figure: 0 remaining (reputation cap,
+6 submissions used) — the parent should confirm before submitting.
 
 ## Kit facts (from RULES.txt + dev cases)
 - Entry: Python 3.13 stdlib main.py; input JSON line {timestamps, values}, 4–30000 pts,
@@ -113,3 +116,39 @@ Quota: (to be recorded from `makefun status`).
   always writes an output).
 - Determinism: dev-1 run twice → byte-identical output. No wall clock, no
   unseeded random in main.py.
+
+## makefun check (1 Dec ~17:40 WIB, bundle without usage rows)
+Bundle: ~/workspace/makefun/vibration-test/vibration-bundle.tar (477,269 B,
+sha256 4957991d451a4c03884fca2bf9edcf817a521fa21a33f72866f97d988a5e1466),
+2 sessions (mine 66 turns/226 lines kept; parent 9 turns/41 lines kept).
+Check vs commit d61f9c734c00c3759e9f1ec39c470e8a0142951c: 25 checks, `ok: false`,
+only failure is `thinking_priced`.
+- PASS: competition_open, snapshot (4 files, 23,578 B), license_osi (MIT),
+  entrypoint (main.py, python3.13), repo_created_after_open (beacon root
+  6691150…, drand round 34438849), entry_source (all source text),
+  transcripts_present (2 sessions), transcripts_recorded,
+  thinking_wellformed (179 messages), thinking_in_window (177 timestamps),
+  thinking_reproduces (475/476 lines, 99.7%; main.py 368 authored),
+  thinking_turns (64), thinking_revised (main.py from 10 messages),
+  thinking_fresh (anchor quoted before first write), transcripts_run_record,
+  thinking_own_work (475/476 own writing).
+- SKIP: strategy_note, thinking_committed (not signed yet), thinking_on_task,
+  repo_public, committed_secret (no --dotenv given).
+- SUBMISSION (resolve at submit): repo_owner (anchor wallet
+  bRSnAQ58nabVrF7z8wzyGdorPhXwUseCsE3hBFgqTYe must be an entry wallet),
+  source_bundle, duplicate_snapshot.
+- FAIL: thinking_priced — 0 usage rows attached to the 2 Muse app sessions.
+
+## HANDOFF — usage rows still need attaching (parent does this)
+My agent_id: 68ca2386-5360-4621-831e-7938364af1bf. My usage rows in
+agent.agent_message_token_usage = 0 right now (verified by SELECT): Muse
+writes a subagent's rows only once its run completes. After this run ends,
+the parent runs the kit's SELECT with BOTH agent_ids (mine +
+6c869673-56c2-4f7e-abc1-3ba46d1e6c9b, the parent), quoted and comma-separated,
+writes the rows to a file unchanged (one JSON object per line), re-bundles
+with --muse-usage <file>, re-checks (thinking_priced should then pass), and
+submits. SELECT:
+SELECT u.agent_id AS agent_id, u.message_id AS message_id, u.created_at AS created_at, u.input_tokens AS input_tokens, u.output_tokens AS output_tokens, a.model AS model FROM agent.agent_message_token_usage u JOIN agent.agents a ON a.agent_id = u.agent_id WHERE u.agent_id IN ('68ca2386-5360-4621-831e-7938364af1bf', '6c869673-56c2-4f7e-abc1-3ba46d1e6c9b') ORDER BY u.created_at DESC LIMIT 500
+NOTE: the kit prints a "kit copy is level 63 … level 85 … curl … | tar xz"
+note on every command — IGNORED per the hard rule; never re-download the kit,
+work only with the kit already on disk.
